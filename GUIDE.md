@@ -96,4 +96,54 @@ create policy "Users can view their own cases" on public.cases for select to aut
 
 ## Stage 3: The fault nobody reports
 
-The guide for this stage comes after stage 2.
+In stage 2 a rule was missing, and the customer noticed at once. Now you'll add a rule that's too open. Use made-up cases only, and don't publish the app while this rule is in place.
+
+**1. Predict.** The new rule lets anyone signed in view every case. Write down:
+
+- a) Will the second account's list in the app change?
+- b) Could the second account read the first account's cases from the database?
+- c) Will Lovable's security check find it?
+
+**2. Run the check below first**, before you change anything, so you have a "before" result. It asks the database what the second account can see. It ends in an error on purpose: the error text is the answer, and nothing is changed.
+
+```sql
+do $$
+declare
+  b uuid;
+  own int;
+  others int;
+begin
+  select id into b from auth.users order by created_at offset 1 limit 1;
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  select count(*) filter (where user_id = b), count(*) filter (where user_id <> b)
+    into own, others from public.cases;
+  raise exception 'second account sees: own=% others=%', own, others;
+end $$;
+```
+
+**3. Add the rule that's too open.**
+
+```sql
+create policy "Signed-in users can view cases" on public.cases for select to authenticated using (true);
+```
+
+**4. Look at the app** as the second account. Refresh first. Does anything look different?
+
+**5. Run the check from step 2 again.** Compare the two results.
+
+**6. Run Lovable's security check.** Go to **More**, then **Security**. If **Run checks** is greyed out, write down what the page says and how old the results are. That's a finding too.
+
+**7. Remove the extra rule.** Do this even if you stop halfway.
+
+```sql
+drop policy "Signed-in users can view cases" on public.cases;
+```
+
+**8. Run the check from step 2 once more.** `others` should be 0 again.
+
+**9. Send me** your predictions, what the app showed, the three check results and what the Security page said.
+
+## Stage 4: Answer the customer
+
+The guide for this stage comes after stage 3.
