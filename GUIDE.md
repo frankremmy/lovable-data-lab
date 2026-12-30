@@ -146,4 +146,19 @@ drop policy "Signed-in users can view cases" on public.cases;
 
 ## Stage 4: Answer the customer
 
-The guide for this stage comes after stage 3.
+Three short pieces of writing about the stage 2 fault. Imagine this message (it's made up):
+
+> Hi, all my cases have disappeared! The page just says "No cases yet". I had three this morning. When I try to add a new one I get "new row violates row-level security policy for table "cases"". Did you delete my data??
+
+**1. The reply to the customer**, in `docs/customer-reply.md`. Up to 150 words. Answer the real worry first: is the data safe? Then say what happened, what you did and what they should do now. Leave out terms they won't know.
+
+**2. A help article**, in `docs/help-article.md`. Up to 400 words, for someone who built an app with Lovable and sees an empty list. Cover:
+
+- how to check whether the data is still there
+- how to see which access rules exist
+- how to put a missing view rule back
+- why they need to refresh the page afterwards
+
+**3. A bug report for the product team**, in `docs/bug-report.md`. Use the stage 3 finding: rules changed in the SQL editor, but the Security page still said its checks were up to date. Give the steps, what you expected, what happened and why it matters. Say what you didn't test.
+
+The facts for all three are in [`evidence/02-data-disappeared.md`](evidence/02-data-disappeared.md) and [`evidence/03-too-open.md`](evidence/03-too-open.md).
