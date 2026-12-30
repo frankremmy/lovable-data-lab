@@ -13,4 +13,4 @@ A small app built with Lovable, then broken on purpose to practise a support que
 
 The steps are in [`GUIDE.md`](GUIDE.md).
 
-This is a lab on Lovable's free plan. The users and cases are made up.
+This is a lab on Lovable's free plan, with two test accounts.
